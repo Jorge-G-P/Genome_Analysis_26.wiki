@@ -1,115 +1,152 @@
-# Project Plan 0.1
+# Project plan — Paper I (Zhang et al. 2017)
 
-# What is the aim of your project? What question(s) do you want to answer with your
-research?
+**Course:** Genome Analysis labs (Student Manual 2026)  
+**Paper:** RNA-seq and Tn-seq reveal fitness determinants of vancomycin-resistant *Enterococcus faecium* during growth in human serum (*BMC Genomics* 2017; data: ENA **PRJEB19025**, assembly **CP014529–CP014535**).
 
-The primary aim of this project is to re-analyze the genomic, transcriptomic, and functional datasets of Enterococcus faecium E745 to identify the specific genes and metabolic pathways required for this pathogen to survive and grow in the human bloodstream.
+---
 
-The research intends to answer the following key questions:
+## 1. Aim and research questions
 
-Which genes are differentially expressed when E. faecium is grown in human serum compared to a nutrient-rich medium?
+**Broad aim:** Re-analyse **public reads** using the **course Paper I workflow** (PacBio-based assembly, RNA-seq mapping, counting, DESeq2, extra questions), document commands and decisions in **GitHub**, and **compare** results to the **published E745** assembly and to **Zhang et al.’s biological conclusions** (serum growth, DE, Tn-seq fitness themes). The goal is **not** to exactly reproduce every author method.
 
-Which specific metabolic pathways—such as de novo nucleotide biosynthesis and carbohydrate uptake systems—are functionally essential for the bacterium's fitness in the nutrient-poor environment of the bloodstream?
+**Course assembly vs the paper:** Zhang et al. closed the genome with **Illumina + PacBio + MinION**; the manual’s basic path is **PacBio-only** long-read assembly (Flye or Canu). Differences from the reference (**CP014529–CP014535**) in **contiguity, plasmid fragmentation, or local structure** are therefore **expected**.
 
-Do the genes identified as essential for growth in serum also contribute significantly to the overall virulence and pathogenesis of the organism in vivo?
+**Questions this project will answer**
 
-What is the genetic architecture of the E745 strain, particularly the structure of its plasmids and the localization of antibiotic resistance determinants like the vanA cluster?
+1. How complete and structurally consistent is **my** PacBio-based genome assembly compared to the **published E745** reference?
+2. Which genes are **differentially expressed** between growth in **rich medium (BHI)** and **heat-inactivated human serum**?
+3. **Extra question:** What **antibiotic resistance** profile does the genome support (e.g. ResFinder), and how does that relate to a VRE clinical isolate?
+4. **Extra question:** Which genes show **Tn-seq evidence** of contributing to fitness in **human serum vs BHI**, and does that overlap the paper’s key pathways (nucleotide biosynthesis, carbohydrate uptake)?
 
-# What type of analyses will you perform in order to answer these questions? And in
-which order? Which softwares will you use? Are there any time bottlenecks? If so,
-can you identify any analyses that will require longer times?
+---
 
-### Analyses and Workflow Order
-Reads Preprocessing: Trimming and quality checking to ensure data integrity.
-Genome Assembly: Creating a draft genome from long and short reads.
-Genome Polishing: Correcting errors in the long-read assembly using short reads.
-Assembly Evaluation: Checking the completeness and quality of the assembly.
-Annotation: Identifying genes and their functions.
-Synteny Comparison: Comparing the assembly to closely related genomes.
-RNA-seq Mapping: Aligning expression data to the newly assembled genome.
-Read Counting: Quantifying gene expression levels.
-Differential Expression Analysis: Comparing expression between rich medium and human serum.
-Grade 5 Extras: Plasmid identification, SNP calling, and Tn-seq analysis
+## 2. Analyses, order, software, and bottlenecks
+
+Steps are listed in **execution order**. Runtimes in the third column were obtained  from [Student Manual 2026, **Appendix II**] where that appendix gives a **Paper I** value; otherwise the duration corresponds to guessed estimations.
 
 
-### Analysis Type | Recommended Software
--- | --
-Quality Control | FastQC
-Preprocessing | Trimmomatic
-DNA Assembly | Flye, Canu, or Spades
-Polishing | Pilon
-Evaluation | Quast, BUSCO, and MUMmerplot
-Annotation | Prokka and eggNOGmapper
-Mapping | BWA
-Read Counting | HTSeq or featureCounts
-Differential Expression | DESeq2 (R library)
-SNP Calling | BCFtools
-
-### Time Bottlenecks and Long Analyses
-eggNOGmapper: Estimated to take approximately 13 hours (at 2 cores).
-HTSeq: Counting paired-end reads can take between 2 to 7 hours.
-Genome Assembly (Spades): Requires "A LOT of memory and LONG running times". The manual estimates roughly 2 hours for bacterial genomes, but warns against certain parameters to avoid further delays.Canu 
-Assembly: Estimated at 2.5 hours for Paper I data.
-SNP Calling (BCFtools): Estimated at 90 minutes.
-Trimmomatic: Can take roughly 50 minutes per file.
-DESeq2 Installation: The manual warns that installing this R package can "take a while" and should be done in advance
+| Order | Analysis                                         | Expected runtime                                                                                              | Software (+ notes)                                           |
+| ----- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| 1     | Reads QC (raw)                                   | ~10 min [Appendix II]                                                                                         | FastQC                                                       |
+| 2     | Trimming                                         | ~50 min **per file**, 1 core [Appendix II]                                                                    | Trimmomatic                                                  |
+| 3     | Genome assembly (PacBio)                         | Canu **~2.5 h**, **4 cores** [Appendix II]                                                                    | Canu                                                         |
+| 4     | Assembly evaluation                              | QUAST **under 15 min**, 1 core [Appendix II]                                                                  | QUAST                                                        |
+| 5     | Structural + functional annotation               | **under 5 min**, 1 core [Appendix II]                                                                         | Prokka                                                       |
+| 6     | Comparative genomics (synteny vs close relative) | BLAST **under 1 min**, **2 cores** [Appendix II]                                                              | MUMmerplot                                                   |
+| 7     | RNA: map to **assembled genome**                 | **~30 min** paired-end, **1 core** [Appendix II]. Single-end **under 15 min**, 1 core [Appendix II]           | BWA                                                          |
+| 8     | Read counting                                    | HTSeq **~2–7 h** paired-end, **1 core** [Appendix II]. HTSeq single-end **under 10 min**, 1 core [Appendix II] | HTSeq                                                        |
+| 9     | Differential expression                          | **"usually a few minutes"** [Appendix II]                                                                     | DESeq2                                                       |
+| 10    | **Extra:** Antibiotic resistance                 | Relatively quick                                                                                              | ResFinder (or course-equivalent); document database/version. |
+| 11    | **Extra:** Tn-seq                                | **Similar to previous RNA Read Counting (now single end) and differential expression. Around 10mins**         | HTSeq + DESeq2                                               |
 
 
-# What is the time frame for your project? Can you define some time checkpoints for
-when you should have finished certain analyses? When do you need to have finished
-running all the softwares so you can start to analyse the data?
+**Bottlenecks (from stated Appendix II Paper I times):** 
 
-Project Time Frame
-Total Duration: The project spans approximately two months, concluding with presentations on May 26, 2026.
-Analysis Checkpoints
-The following deadlines ensure the project remains on track:
-April 10: Project plan submission.
-April 15–16: Completion of Genome Assembly.
-April 21: Completion of Assembly Evaluation.
-April 28: Completion of structural and functional Annotation.
-May 11: Completion of RNA mapping.
-May 13: Completion of Read counting.
-May 19: Completion of Differential Expression (DE) analysis.
+Longest **listed** Paper I steps are **HTSeq paired-end (2–7 h, 1 core)** and **Canu (~2.5 h, 4 cores)**; **Trimmomatic** scales with **number of FASTQ files** (~50 min per file, 1 core). Tn-seq and ResFinder times have **no**t yet been determined.
 
-Software Completion Deadline
-Deadline: You must finish running all software and upload all results (including Grade 5 extra analyses) to GitHub by Friday, May 22, 2026.
-Purpose: This allows the teaching staff to check your GitHub Wiki and confirm you are ready for your presentation
-
-# What types of data will you be handling? How much space do you need in order to
-store the data? (You might not know that in advance, but pay attention to this as you
-work and manage your available space!)
-
-Types of Data
-DNA Sequences: Long-reads (PacBio and Oxford Nanopore) and short-reads (Illumina) used for hybrid genome assembly.
-RNA Sequences: Paired-end Illumina reads used to measure gene expression in different growth conditions.
-Functional Data: Tn-seq reads used to identify which genes are essential for survival in serum.
-Metadata: Structured information (CSV/TSV) regarding sample identifiers, tissue types, and sequencing parameters.
-Intermediate/Output Files: Assembled genomic FASTA files, structural annotations (GFF), and heavy alignment files (BAM).
-
-Space Requirements & Management
-
-Home Directory Quota: Your personal home directory on UPPMAX is limited to 32 GB.
-Project Storage: Large data, such as raw sequencing reads and BAM alignment files, should be stored in the project's nobackup directory to save home space.
-Compression: All FASTQ and SAM files must be kept compressed (.gz) or converted to binary formats (BAM) to stay within storage limits.
-Monitoring: You can check your remaining space at any time using the command uquota -u <your_username> .
+### Workflow diagram
 
 
-# How will you organise your data? (see “Project Organization”)
+```mermaid
+flowchart TD
+  subgraph data_in["Data in"]
+    PB[PacBio DNA]
+    RX[RNA-seq Illumina]
+    TN[Tn-seq Illumina]
+  end
 
-To ensure my project remains manageable and reproducible, I will organize my data following these guidelines from the student manual:
-Metadata Management 
-Structured Storage: I will use a spreadsheet (Excel or Google Sheets) to record information about how and where data was collected. 
-Format Rules: Each sample will have its own row, with variables in columns. 
-Data Integrity: I will avoid merging cells and using spaces in names (using "-" or "_" instead). 
-Output: I will save the final metadata as a plain text file, such as a .csv or .tsv. 
+  PB -->|"PacBio long-read FASTQ"| QC1[Trimmomatic]
+  QC1 -->|"trimmed long reads"| ASM[Genome assembly]
+  ASM -->|"contigs or scaffolds FASTA"| EVAL[Assembly evaluation + synteny]
+  EVAL -->|"assembly FASTA"| ANN[Prokka annotation]
+  RX -->|"paired-end RNA FASTQ"| QC2[Trimmomatic]
+  ASM -->|"reference FASTA plus BWA index"| MAP[BWA mapping]
+  QC2 -->|"trimmed paired-end RNA FASTQ"| MAP
+  MAP -->|"position-sorted BAM"| CNT[HTSeq counts]
+  ANN -->|"GFF without embedded sequences"| CNT
+  CNT -->|"count table"| DE[DESeq2]
 
-Directory Hierarchy
-Separation: I will keep code and data in distinct directories. 
-Numerical Ordering: I will prefix folder and file names with numbers (e.g., 01_preprocessing, 02_assembly) so they appear in chronological order. 
-Symbolic Links: To save space, I will keep raw data in the project folder and use symbolic links (ln -s) to access them from my home directory. 
+  ASM -->|"assembly FASTA"| RES[ResFinder (extra)]
+  TN -->|"Tn-seq reads FASTQ"| TNP[Tn-seq align + summarise (extra)]
+  ASM -->|"reference genome FASTA"| TNP
+```
 
-Storage and Version Control
-Compression: I will keep large files, like FASTQ and SAM, compressed to stay within the 32 GB quota. 
-GitHub: I will use GitHub to store all code and small result files (like final figures or text reports). 
-Exclusion: I will never upload large data files to GitHub. 
-Example Structure/analyses: Contains subfolders for each step of the pipeline. /code: Contains all bash scripts and R code used. /data: Contains metadata, raw data links, and processed results.
+
+
+---
+
+## 3. Time frame and checkpoints
+
+
+| Date (2026) | Checkpoint                                                                         |
+| ----------- | ---------------------------------------------------------------------------------- |
+| 10 Apr      | **Project plan** approved / updated on GitHub wiki                                 |
+| 15–16 Apr   | **Genome assembly**                                                                |
+| 21 Apr      | **Assembly evaluation + Annotation**                                               |
+| 24 Apr      | Annotation (if still unfinished)                                                   |
+| 28 Apr      | **Comparative genomics** (synteny)                                                 |
+| 5 May       | **RNA trimming**                                                                   |
+| 8 May       | **RNA mapping**                                                                    |
+| 11 May      | **Read counting**                                                                  |
+| 13 May      | **Differential expression**                                                        |
+| 19 May      | Extra day: fix stuff / extra analysis specifics                                    |
+| **22 May**  | **Wiki** complete: **extra analyses** (resistance + Tn-seq) documented for grade 5 |
+| 26 May      | **Presentation** (slides on Studium per course rules)                              |
+
+(Eventually I'll just do as much as possible everyday, the expected times are quite conservative)
+---
+
+## 4. Data types and storage
+
+**Types of data**
+
+- **DNA:** PacBio reads for assembly.
+- **RNA-seq:** Illumina paired-end (BHI vs heat-inactivated serum, replicates as in SRA / paper).
+- **Tn-seq:** single end.
+
+**Storage**
+
+- The manual does **not** give a total GB estimate for the whole Paper I project. It states UPPMAX **home** is limited to **32 Gb**, that large files should live under the **course project** (`/proj/uppmax2026-1-61/...`) with **symlinks** to individual files—not copying whole project FASTQs into home. Track quota.
+- **GitHub:** code, documentation.
+
+---
+
+## 5. Data and repository organisation
+
+**Working directory (example)**
+
+```text
+genome_analyses/
+├── data/
+│   ├── metadata/
+│   │   └── samples.tsv          # one row per sample; .tsv or .csv; no merged cells
+│   ├── raw_data/                # symlinks to /proj/.../Genome_Analysis/.../files
+│   └── trimmed_data/            # if you produce trims locally
+├── analyses/
+│   ├── 01_qc/
+│   ├── 02_assembly_pacbio/
+│   ├── 03_eval_quast_busco/
+│   ├── 04_annotation_prokka/
+│   ├── 05_synteny/
+│   ├── 06_rna_map_count/
+│   ├── 07_deseq2/
+│   ├── 08_resfinder/            # extra
+│   └── 09_tnseq/                # extra
+└── code/
+    ├── sbatch_*.sh
+    └── *.R / *.sh
+```
+
+**Metadata spreadsheet rules**
+
+- One sample per row; one variable per column.  
+- No merged cells; no spaces in column names (use `_` or `-`).  
+- Consistent naming; export as `.tsv` or `.csv` (plain text, tab- or comma-separated).
+
+---
+
+## 6. Flexibility
+
+- Extra questions might be modified during the project execution.
+- Stuff might (will) go wrong at some point, it'll be properly logged.
+
