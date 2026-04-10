@@ -66,8 +66,8 @@ flowchart TD
   ANN -->|"GFF without embedded sequences"| CNT
   CNT -->|"count table"| DE[DESeq2]
 
-  ASM -->|"assembly FASTA"| RES[ResFinder (extra)]
-  TN -->|"Tn-seq reads FASTQ"| TNP[Tn-seq align + summarise (extra)]
+  ASM -->|"assembly FASTA"| RES["ResFinder (extra)"]
+  TN -->|"Tn-seq reads FASTQ"| TNP["Tn-seq align + summarise (extra)"]
   ASM -->|"reference genome FASTA"| TNP
 ```
 
