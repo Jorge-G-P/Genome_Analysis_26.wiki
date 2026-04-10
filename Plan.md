@@ -33,8 +33,8 @@ Steps are listed in **execution order**. Runtimes in the third column were obtai
 | 4     | Assembly evaluation                              | QUAST **under 15 min**, 1 core [Appendix II]                                                                  | QUAST                                                        |
 | 5     | Structural + functional annotation               | **under 5 min**, 1 core [Appendix II]                                                                         | Prokka                                                       |
 | 6     | Comparative genomics (synteny vs close relative) | BLAST **under 1 min**, **2 cores** [Appendix II]                                                              | MUMmerplot                                                   |
-| 7     | RNA: map to **assembled genome**                 | **~30 min** paired-end, **1 core** [Appendix II]. Single-end **under 15 min**, 1 core [Appendix II]           | BWA                                                          |
-| 8     | Read counting                                    | HTSeq **~2–7 h** paired-end, **1 core** [Appendix II]. HTSeq single-end **under 10 min**, 1 core [Appendix II] | HTSeq                                                        |
+| 7     | RNA: map to **assembled genome**                 | **~30 min** paired-end, **1 core** [Appendix II]Single-end **under 15 min**, 1 core [Appendix II]           | BWA                                                          |
+| 8     | Read counting                                    | HTSeq **~2–7 h** paired-end, **1 core** [Appendix II]HTSeq single-end **under 10 min**, 1 core [Appendix II] | HTSeq                                                        |
 | 9     | Differential expression                          | **"usually a few minutes"** [Appendix II]                                                                     | DESeq2                                                       |
 | 10    | **Extra:** Antibiotic resistance                 | Relatively quick                                                                                              | ResFinder (or course-equivalent); document database/version. |
 | 11    | **Extra:** Tn-seq                                | **Similar to previous RNA Read Counting (now single end) and differential expression. Around 10mins**         | HTSeq + DESeq2                                               |
@@ -46,28 +46,26 @@ Longest **listed** Paper I steps are **HTSeq paired-end (2–7 h, 1 core)** and 
 
 ### Workflow diagram
 
-
 ```mermaid
 flowchart TD
-  subgraph data_in["Data in"]
+  subgraph in["Data in"]
     PB[PacBio DNA]
     RX[RNA-seq Illumina]
     TN[Tn-seq Illumina]
   end
 
   PB -->|"PacBio long-read FASTQ"| QC1[Trimmomatic]
-  QC1 -->|"trimmed long reads"| ASM[Genome assembly]
-  ASM -->|"contigs or scaffolds FASTA"| EVAL[Assembly evaluation + synteny]
-  EVAL -->|"assembly FASTA"| ANN[Prokka annotation]
-  RX -->|"paired-end RNA FASTQ"| QC2[Trimmomatic]
-  ASM -->|"reference FASTA plus BWA index"| MAP[BWA mapping]
-  QC2 -->|"trimmed paired-end RNA FASTQ"| MAP
+  QC1 -->|"trimmed long-read FASTQ"| ASM[Genome assembly]
+  ASM -->|"assembled contigs FASTA"| EVAL[Assembly evaluation + synteny]
+  EVAL -->|"assembly FASTA for annotation"| ANN[Prokka annotation]
+  RX -->|"RNA-seq paired FASTQ"| QC2[Trimmomatic]
+  QC2 -->|"trimmed RNA FASTQ"| MAP[BWA mapping]
+  ANN --> MAP
   MAP -->|"position-sorted BAM"| CNT[HTSeq counts]
-  ANN -->|"GFF without embedded sequences"| CNT
-  CNT -->|"count table"| DE[DESeq2]
+  CNT -->|"count matrix"| DE[DESeq2]
 
-  ASM -->|"assembly FASTA"| RES["ResFinder (extra)"]
-  TN -->|"Tn-seq reads FASTQ"| TNP["Tn-seq align + summarise (extra)"]
+  ASM -->|"assembled genome FASTA"| RES[ResFinder (extra)]
+  TN -->|"Tn-seq FASTQ"| TNP[Tn-seq align + summarise (extra)]
   ASM -->|"reference genome FASTA"| TNP
 ```
 
