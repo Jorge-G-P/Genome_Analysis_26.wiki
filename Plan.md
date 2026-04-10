@@ -56,7 +56,7 @@ flowchart TD
 
   PB -->|"PacBio long-read FASTQ"| QC1[Trimmomatic]
   QC1 -->|"trimmed long-read FASTQ"| ASM[Genome assembly]
-  ASM -->|"assembled contigs FASTA"| EVAL[Assembly evaluation + synteny]
+  ASM -->|"assembled contigs FASTA"| EVAL["Assembly evaluation + synteny"]
   EVAL -->|"assembly FASTA for annotation"| ANN[Prokka annotation]
   RX -->|"RNA-seq paired FASTQ"| QC2[Trimmomatic]
   QC2 -->|"trimmed RNA FASTQ"| MAP[BWA mapping]
@@ -64,8 +64,8 @@ flowchart TD
   MAP -->|"position-sorted BAM"| CNT[HTSeq counts]
   CNT -->|"count matrix"| DE[DESeq2]
 
-  ASM -->|"assembled genome FASTA"| RES[ResFinder (extra)]
-  TN -->|"Tn-seq FASTQ"| TNP[Tn-seq align + summarise (extra)]
+  ASM -->|"assembled genome FASTA"| RES["ResFinder (extra)"]
+  TN -->|"Tn-seq FASTQ"| TNP["Tn-seq align + summarise (extra)"]
   ASM -->|"reference genome FASTA"| TNP
 ```
 
