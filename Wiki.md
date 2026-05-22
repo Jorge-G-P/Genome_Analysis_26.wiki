@@ -234,7 +234,6 @@ trimmomatic PE -threads 2 -phred33 \
 | ERR1797970 | Serum rep 2 | 26,634,380 | 15,334,022 | 57.57% | 4.22% |
 | ERR1797971 | Serum rep 3 | 27,609,615 | 14,186,338 | 51.38% | 5.60% |
 
-![Trimmomatic read survival per sample](results/plots/trimmomatic_survival.png)
 <img width="938" height="520" alt="image" src="https://github.com/user-attachments/assets/e024fb48-fcae-4235-9674-f905c3e1aa36" />
 
 
@@ -272,7 +271,6 @@ Canu produced a small number of contigs for a bacterial genome, which is expecte
 
 The read length distribution from the Canu report shows the PacBio library quality:
 
-![Canu read length distribution — corrected reads](results/3_assembly/readlengths-cor.png)
 <img width="524" height="526" alt="image" src="https://github.com/user-attachments/assets/e0abf2f8-afd6-4a1b-baa9-fbea57b1c841" />
 
 ### Discussion
@@ -309,10 +307,8 @@ Key QUAST metrics:
 | GC content | 37.79% |
 | N's per 100 kbp | 0.00 |
 
-![QUAST Nx plot](results/plots/QUAST_Nx.png)
 <img width="760" height="528" alt="image" src="https://github.com/user-attachments/assets/78d2cb62-04a3-42e2-b18f-ef8d2c70e0f9" />
 
-![QUAST cumulative length plot](results/plots/QUAST_cumulative.png)
 <img width="740" height="526" alt="image" src="https://github.com/user-attachments/assets/1d1f8139-271f-4606-bd13-9ed5063875f2" />
 
 ### Discussion
@@ -393,7 +389,6 @@ The resulting plot is stored at `results/5_synteny/mummerplot.png`.
 
 ### Results & Discussion
 
-![Synteny plot](results/5_synteny/mummerplot.png)
 <img width="521" height="523" alt="image" src="https://github.com/user-attachments/assets/0c496c97-4742-4826-a81f-ebda13df3b77" />
 
 
@@ -435,10 +430,8 @@ Mapping statistics were computed for all 6 samples via `scripts/7b_bwa_stats.sh`
 | ERR1797970 | Serum rep 2 | 29,422,990 | 28,938,873 | 98.35% |
 | ERR1797971 | Serum rep 3 | 28,112,012 | 27,633,023 | 98.30% |
 
-![BWA mapping rates per sample](results/plots/bwa_mapping_rates.png)
 <img width="941" height="525" alt="image" src="https://github.com/user-attachments/assets/e536f294-f281-464a-bc52-492c858c4549" />
 
-![RNA-seq coverage depth per contig](results/plots/coverage_per_contig.png)
 <img width="948" height="527" alt="image" src="https://github.com/user-attachments/assets/b42708d4-6570-4bd5-8e01-49f6a286f00a" />
 
 
@@ -482,7 +475,6 @@ Six count files were produced, each containing raw integer counts per gene for ~
 
 The count distribution is typical for RNA-seq: a large number of genes have very low counts (< 10 reads), while a small number of highly expressed genes dominate the count table.
 
-![Count distribution per gene — HTSeq](results/plots/DESeq2_count_histogram.png)
 <img width="814" height="523" alt="image" src="https://github.com/user-attachments/assets/92fa5839-9b7a-4249-bb0c-f2024820d8a0" />
 
 ---
@@ -515,10 +507,8 @@ Plots generated: PCA plot, heatmap (top 50 DEGs), volcano plot.
 | Total DEGs (padj < 0.05, \|LFC\| > 1) | 1,252 |
 
 
-![DESeq2 PCA plot — Serum vs BHI](results/plots/DESeq2_PCA.png)
 <img width="626" height="525" alt="image" src="https://github.com/user-attachments/assets/4eb9bd93-724b-479b-8fef-9df4ee5c3c3a" />
 
-![DESeq2 volcano plot — Serum vs BHI](results/plots/DESeq2_volcano.png)
 <img width="700" height="525" alt="image" src="https://github.com/user-attachments/assets/de88ae8d-df3d-487c-805e-086b93aea225" />
 
 
