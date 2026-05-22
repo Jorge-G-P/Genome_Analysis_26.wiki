@@ -235,6 +235,9 @@ trimmomatic PE -threads 2 -phred33 \
 | ERR1797971 | Serum rep 3 | 27,609,615 | 14,186,338 | 51.38% | 5.60% |
 
 ![Trimmomatic read survival per sample](results/plots/trimmomatic_survival.png)
+<img width="938" height="520" alt="image" src="https://github.com/user-attachments/assets/e024fb48-fcae-4235-9674-f905c3e1aa36" />
+
+
 
 ### Discussion
 
