@@ -36,7 +36,7 @@ None of these failures pose a problem for downstream analyses, as they reflect k
 | ERR1797970 | Serum rep 2 | 26,634,380 | 1,123,683 | 4.22% |
 | ERR1797971 | Serum rep 3 | 27,609,615 | 1,545,834 | 5.60% |
 
-![Trimmomatic read survival per sample](results/plots/trimmomatic_survival.png)
+<img width="942" height="525" alt="image" src="https://github.com/user-attachments/assets/99677e32-41ae-46ec-822f-e6dacffe20a7" />
 
 On average ~4.5% of read pairs were fully discarded. An additional ~40% of reads survived only as forward-only (orphan) reads due to the reverse read being too low quality; these orphan reads were not used in downstream BWA paired-end mapping.
 
@@ -199,7 +199,7 @@ Mapping rates from BWA flagstat:
 | ERR1797970 | Serum rep 2 | 98.35% |
 | ERR1797971 | Serum rep 3 | 98.30% |
 
-![BWA mapping rates per sample](results/plots/bwa_mapping_rates.png)
+<img width="944" height="523" alt="image" src="https://github.com/user-attachments/assets/5fdd9f22-d800-4962-b16c-9c97b3642b77" />
 
 ~98-99% of reads map back to the assembly. This is excellent and indicates that the assembly captures almost all of the sequenced genome. The ~1–2% unmapped reads likely represent: sequencing errors that prevent alignment, reads from low-complexity or repetitive regions with ambiguous mapping, or minor contaminating sequences in the library.
 
@@ -216,7 +216,7 @@ From `BH_ERR1797972.coverage.txt`, coverage varies substantially across contigs:
 | tig00000005 (VanHAX plasmid) | 40,013 | 350× |
 | tig00000004 | 14,734 | 29× |
 
-![Coverage depth per contig — ERR1797972 BHI rep 1](results/plots/coverage_per_contig.png)
+<img width="941" height="523" alt="image" src="https://github.com/user-attachments/assets/e5ce45eb-e12f-4f3e-899c-a89cb9969e60" />
 
 The chromosome (tig00000001) has by far the highest coverage (~932×) because it is the most abundant sequence in the cell. Some plasmids show higher coverage than their size would predict (e.g., tig00000005 at 350× despite being only 40 kb), suggesting they are present at higher copy numbers per cell than the chromosome. tig00000004 and tig00000008 show lower coverage (~25–29×), suggesting they may be low-copy plasmids. Coverage depth therefore provides information about plasmid copy number, which is biologically meaningful — high-copy plasmids can produce more gene product per cell.
 
@@ -235,7 +235,7 @@ No. Mapping rates are consistent across all replicates within each condition (~9
 The count distribution from HTSeq is highly skewed: a large number of genes have very low counts (< 10), while a small number of highly expressed genes (ribosomal proteins, metabolic enzymes) have counts in the tens of thousands. This is typical for RNA-seq — most genes are expressed at low to moderate levels, with a few housekeeping genes dominating the count table.
 
 
-![Count distribution per gene](results/plots/DESeq2_count_histogram.png)
+<img width="813" height="523" alt="image" src="https://github.com/user-attachments/assets/dcc34751-d905-4c61-a393-c33108a310f7" />
 
 Most genes appear to be expressed at some level in at least one condition. A common practical threshold is **≥10 counts** in at least some samples as the minimum to consider a gene expressed — below this, counts are in the noise range where Poisson variation dominates. DESeq2 automatically filters very low-count genes (independent filtering) before testing, removing genes unlikely to be statistically testable.
 
@@ -253,8 +253,8 @@ My analysis identified 1,252 genes with padj < 0.05 and |log2FC| > 1 (or 524 wit
 
 The PCA plot shows clear separation between BHI and Serum conditions along PC1, which captures the majority of variance in the dataset. The three replicates within each condition cluster tightly together, confirming good experimental reproducibility. This pattern indicates that the growth condition (serum vs BHI) is the dominant source of transcriptional variation and that there are no major outlier samples. One single component capturing so much variation suggests that the differentiation between both groups is very clear.
 
-![DESeq2 PCA plot](results/plots/DESeq2_PCA.png)
-![DESeq2 volcano plot](results/plots/DESeq2_volcano.png)
+<img width="628" height="526" alt="image" src="https://github.com/user-attachments/assets/ad703c0d-289b-4e20-98e8-62892b0d8cec" />
+<img width="700" height="522" alt="image" src="https://github.com/user-attachments/assets/3787440b-2fb8-4dbb-a824-404c4510c044" />
 
 ---
 
