@@ -737,6 +737,8 @@ The 9 genes enriched in serum (fitness cost when present, log2FC > 1):
 | LPCHMCBP_00437 | — | +2.53 | 3.6e-20 | Hypothetical protein |
 | LPCHMCBP_02061 | — | +1.40 | 1.7e-02 | Hypothetical protein |
 
+<img width="960" height="719" alt="image" src="https://github.com/user-attachments/assets/99cc1548-9f26-483d-a1f0-fadfb60aa495" />
+<img width="715" height="597" alt="image" src="https://github.com/user-attachments/assets/eaa80304-d00a-409e-881f-db853898474c" />
 
 
 
